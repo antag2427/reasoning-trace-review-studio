@@ -1,0 +1,35 @@
+{% extends "base.html" %}{% block title %}Import data · Reasoning Trace Review Studio{% endblock %}{% block content %}
+<div class="eyebrow">DATA MANAGEMENT</div><h1>Import records</h1><p class="muted intro">Import UTF-8 JSON arrays or JSONL files. Valid records are saved independently; invalid records and duplicates are reported without overwriting existing source data.</p>
+<div class="import-grid"><section class="panel"><div class="panel-heading"><div><h2>1. Problems</h2><p class="muted">Create the source questions first.</p></div><span class="step">01</span></div><form id="problem-form" class="upload-form"><input type="file" name="file" accept=".json,.jsonl,application/json" required><button class="primary" type="submit">Import problems</button></form><pre id="problem-result" class="result" hidden></pre><details><summary>Expected fields</summary><pre>{
+  "source_namespace": "gsm8k:main",
+  "external_id": "train-00001",
+  "question": "A maths word problem...",
+  "reference_answer": "Optional answer",
+  "source_name": "GSM8K",
+  "source_license": "MIT",
+  "metadata": {"split": "train"}
+}</pre></details></section>
+<section class="panel"><div class="panel-heading"><div><h2>2. Traces</h2><p class="muted">Each trace must reference an imported problem.</p></div><span class="step">02</span></div><form id="trace-form" class="upload-form"><input type="file" name="file" accept=".json,.jsonl,application/json" required><button class="primary" type="submit">Import traces</button></form><pre id="trace-result" class="result" hidden></pre><details><summary>Expected fields</summary><pre>{
+  "problem_source_namespace": "gsm8k:main",
+  "problem_external_id": "train-00001",
+  "source_namespace": "local-generation:qwen3",
+  "external_id": "trace-00001",
+  "model_name": "qwen3-local",
+  "generation_source": "imported",
+  "raw_trace": "Step 1: ...\\nStep 2: ...",
+  "generation_metadata": {"prompt_version": "math-trace-v1"}
+}</pre></details></section></div>
+
+<section class="panel">
+  <div class="panel-heading"><div><h2>3. Versioned dataset releases</h2><p class="muted">Export all trace revisions, reviewer snapshots, adjudication history and checker evidence as a versioned JSONL release.</p></div><span class="step">03</span></div>
+  <p><a class="primary" href="/api/v1/datasets/export" download>Export dataset JSONL</a></p>
+  <p class="muted small">Format: rtrs dataset 1.0.0 · SHA-256 verified · Exports include reviewer IDs, roles, export labels and review notes. Keep files private. Imports archive releases and restore records and assignments. Imported identities cannot sign in. Conflicting records are rejected.</p>
+  <form id="dataset-form" class="upload-form"><input type="file" name="file" accept=".jsonl,application/x-ndjson" required><button class="primary" type="submit">Import dataset release</button></form>
+  <pre id="dataset-result" class="result" hidden></pre>
+  <div class="panel-heading"><h3>Archived releases</h3><button class="link-button" type="button" id="refresh-releases">Refresh</button></div>
+  <div id="release-list" class="muted small">Loading releases…</div>
+</section>
+
+<div class="notice"><strong>Import limits</strong><span>25 MiB per file · 10,000 records · question up to 20,000 characters · raw trace up to 100,000 characters.</span></div>
+<script src="/static/import.js" defer></script>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block title %}Review assignments · Reasoning Trace Review Studio{% endblock %}{% block content %}
+
+<section class="hero"><div><h1>Review assignments</h1><p class="muted">All active assignments and submitted reviews for your account. Peer labels remain hidden.</p></div>
+<a class="secondary-button" href="/annotation-queue">Open annotation queue</a></section>
+<section class="panel review-list"><h2>Your assigned reviews · {{ items|length }}</h2>
+{% for item in items %}
+{% set status = item.assignment.status %}
+<article class="trace-item" id="review-{{ item.revision.id }}">
+<div class="trace-main">
+<div class="queue-meta"><span class="review-state {{ status }}">{{ {'assigned':'Ready','in_progress':'In progress','submitted':'Submitted'}.get(status,status) }}</span>
+<span>{{ item.step_count }} steps</span><span>Revision {{ item.revision.revision_number }}</span><span>Slot {{ item.assignment.review_slot }}</span></div>
+<h3>{{ item.problem.question if item.problem else 'Problem unavailable' }}</h3>
+<div class="meta">{{ item.trace.model_name if item.trace else 'Trace' }} · {{ item.revision.id[:12] }}</div></div>
+<a class="primary" href="/annotate/{{ item.revision.id }}">{% if status == 'submitted' %}View submitted review{% elif status == 'in_progress' %}Continue review{% else %}Start review{% endif %}</a>
+</article>
+{% endfor %}
+{% if not items %}<div class="empty"><h3>No review assignments</h3><p>An administrator can assign traces to your account.</p></div>{% endif %}</section>{% endblock %}

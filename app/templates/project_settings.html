@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block title %}Project settings · Reasoning Trace Review Studio{% endblock %}{% block content %}
+<section class="hero"><div><div class="eyebrow">ADMINISTRATION</div><h1>Project settings</h1><p class="muted">Select the candidate/primary reviewer whose submitted labels form the candidate checker-evaluation cohort.</p></div></section>
+<section class="panel"><h2>Candidate reviewer</h2><p class="muted">This designation does not change assignments or annotations. It selects the explicit reference-label cohort used for candidate checker metrics.</p><label for="candidate-reviewer">Primary reviewer</label><select id="candidate-reviewer"><option value="">Not designated</option>{% for reviewer in reviewers %}<option value="{{ reviewer.id }}" {% if reviewer.id == candidate_id %}selected{% endif %}>{{ reviewer.export_label }} · {{ reviewer.role }}</option>{% endfor %}</select><button class="primary" id="save-candidate">Save designation</button><p id="settings-result" class="meta" role="status" aria-live="polite"></p></section>
+<script src="/static/project-settings.js" defer></script>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% block title %}Annotation queue · Reasoning Trace Review Studio{% endblock %}{% block content %}
+<section class="hero"><div><h1>Annotation queue</h1>
+<p class="muted">{% if completed %}Your submitted reviews for assigned traces.{% else %}Start a review or return to a saved draft.{% endif %}</p></div>
+<div class="queue-switch" role="group" aria-label="Review status">
+<a href="/annotation-queue" {% if not completed %}aria-current="page"{% endif %}>To review{% if not completed %} · {{ total }}{% endif %}</a>
+<a href="/annotation-queue?completed=true" {% if completed %}aria-current="page"{% endif %}>Submitted{% if completed %} · {{ total }}{% endif %}</a>
+</div></section>
+<section class="panel review-list">
+<div class="panel-heading"><div><h2>{% if completed %}Submitted reviews{% else %}Available trace revisions{% endif %}</h2><p class="muted">Only your own reviews are visible here.</p></div></div>
+{% for item in items %}
+{% set status = item.assignment.status %}
+<article class="trace-item" id="review-{{ item.revision.id }}">
+<div class="trace-main">
+<div class="queue-meta"><span class="review-state {{ status }}">{{ {'assigned':'Ready','in_progress':'In progress','submitted':'Submitted'}.get(status,status) }}</span>
+<span>{{ item.step_count }} steps</span><span>Revision {{ item.revision.revision_number }}</span><span>Slot {{ item.assignment.review_slot }}</span></div>
+<h3>{{ item.problem.question if item.problem else 'Problem unavailable' }}</h3>
+<div class="meta">{{ item.trace.model_name if item.trace else 'Trace' }} · {{ item.revision.id[:12] }}</div></div>
+<a class="primary" href="/annotate/{{ item.revision.id }}">{% if status == 'submitted' %}View submitted review{% elif item.annotation %}Resume draft{% elif status == 'in_progress' %}Continue review{% else %}Start review{% endif %}</a>
+</article>
+{% endfor %}
+{% if not items %}<div class="empty">
+{% if offset > 0 %}<h3>No reviews on this page</h3><a class="secondary-button" href="/annotation-queue{% if completed %}?completed=true{% endif %}">Return to first page</a>
+{% elif completed %}<h3>No submitted reviews yet</h3><a class="secondary-button" href="/annotation-queue">See available reviews</a>
+{% else %}<h3>No available traces</h3><p>You have no pending assignments or drafts.</p>{% endif %}
+</div>{% else %}{% if total > limit %}<div class="queue-pagination">{% if offset > 0 %}<a class="secondary" href="/annotation-queue?offset={{ [0, offset-limit]|max }}{% if completed %}&completed=true{% endif %}">← Previous</a>{% endif %}<span class="muted small">Showing {{ offset+1 }}–{{ [offset+items|length,total]|min }} of {{ total }}</span>{% if offset+limit < total %}<a class="secondary" href="/annotation-queue?offset={{ offset+limit }}{% if completed %}&completed=true{% endif %}">Next →</a>{% endif %}</div>{% endif %}{% endif %}</section>{% endblock %}
